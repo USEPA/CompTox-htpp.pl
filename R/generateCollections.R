@@ -1302,19 +1302,19 @@ generate_htppProfile <- function(minObjects, mongoUrl, rerun=FALSE, use_db=TRUE,
 
       message(paste("*****", PG, "******"))
       tic()
-      Input <- data.table(mongo(collection="htpp_well_norm", url=mongoUrl)$find(query=mongoQuery(pg_id=PG, stype=c("reference chemical", "test sample"))))
+      Input_all <- data.table(mongo(collection="htpp_well_norm", url=mongoUrl)$find(query=mongoQuery(pg_id=PG, stype=c("reference chemical", "test sample"))))
       toc()
 
       ## get CV data
       CV_BMC_all <- data.table(mongo(collection = "cv_bmc", url = mongoUrl, verbose = getOption("verbose"))$find(query = mongoQuery(pg_id = PG)))
       CV_BMC_all <- CV_BMC_all %>% select(pg_id, stype, cell_type, chem_id, cv_noec_dose_level, cv_flag)
 
-      for(cell in unique(Input$cell_type)){
+      for(cell in unique(Input_all$cell_type)){
         message(paste("Generating htpp_profile input for", cell, "cells", sep = " "))
 
         #filter by cell type -- copied from htpp_tcpl code
         CV_BMC <- as.data.frame(CV_BMC_all[cell_type == cell, ])
-        Input <- Input[cell_type == cell, ]
+        Input <- Input_all[cell_type == cell, ]
 
         #attach -- copied from htpp_tcpl code
         Input <- Input %>% left_join(CV_BMC) %>%
@@ -1433,8 +1433,8 @@ generate_htppProfile <- function(minObjects, mongoUrl, rerun=FALSE, use_db=TRUE,
 
       message(paste("*****", PG, "******"))
       tic()
-      Input <- data.table(mongo(collection="htpp_well_norm", url=mongoUrl)$find(query=mongoQuery(pg_id=PG, stype=c("reference chemical", "test sample"))))
-      Input <- htpp_well_norm[pg_id==PG & stype %in% c("reference chemical", "test sample")]
+      Input_all <- data.table(mongo(collection="htpp_well_norm", url=mongoUrl)$find(query=mongoQuery(pg_id=PG, stype=c("reference chemical", "test sample"))))
+      Input_all <- htpp_well_norm[pg_id==PG & stype %in% c("reference chemical", "test sample")]
 
       toc()
 
@@ -1443,12 +1443,12 @@ generate_htppProfile <- function(minObjects, mongoUrl, rerun=FALSE, use_db=TRUE,
 
       CV_BMC_all <- CV_BMC_all %>% select(pg_id, stype, cell_type, chem_id, cv_noec_dose_level, cv_flag)
 
-      for(cell in unique(Input$cell_type)){
+      for(cell in unique(Input_all$cell_type)){
         message(paste("Generating htpp_profile input for", cell, "cells", sep = " "))
 
         #filter by cell type -- copied from htpp_tcpl code
         CV_BMC <- as.data.frame(CV_BMC_all[cell_type == cell, ])
-        Input <- Input[cell_type == cell, ]
+        Input <- Input_all[cell_type == cell, ]
 
         #attach -- copied from htpp_tcpl code
         Input <- Input %>% left_join(CV_BMC) %>%
